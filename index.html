@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gerador de Frases — Exemplo HTML/CSS/JS</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7dd3fc;--muted:#9aa6b2}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    html,body{height:100%;margin:0}
+    body{display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#071428 0%, #0f2a3a 60%);color:#e6eef6}
+    .card{width:min(720px,100%);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px)}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#60a5fa);font-weight:700;color:#07203a}
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:6px 0 20px;color:var(--muted)}
+
+    .box{display:flex;gap:16px;align-items:flex-start}
+    .panel{flex:1}
+    .output{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:12px;min-height:96px;display:flex;align-items:center;justify-content:center;font-size:1.125rem;text-align:center}
+    .controls{display:flex;gap:10px;margin-top:12px}
+
+    button{appearance:none;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--accent);color:#07203a}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    .small{font-size:0.9rem;color:var(--muted)}
+    .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:14px}
+    .chip{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:999px;font-size:0.85rem;text-align:center}
+
+    footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:0.85rem}
+
+    /* animação sutil */
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .logo{animation:floaty 4s ease-in-out infinite}
+
+    /* responsivo */
+    @media (max-width:640px){.box{flex-direction:column}.controls{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <div class="logo">💡</div>
+      <div>
+        <h1>Gerador de Frases Motivacionais</h1>
+        <p class="lead">Clique em <strong>Gerar</strong> para receber uma frase diferente. Salvamos a sua favorita localmente.</p>
+      </div>
+    </header>
+
+    <div class="box" style="margin-top:18px">
+      <div class="panel">
+        <div id="output" class="output">Clique em "Gerar" para começar ✨</div>
+
+        <div class="controls">
+          <button id="btnGenerate" class="btn-primary">Gerar</button>
+          <button id="btnSave" class="btn-ghost">Salvar favorita</button>
+          <button id="btnClear" class="btn-ghost">Limpar favoritas</button>
+        </div>
+
+        <div style="margin-top:12px" class="small">Total de frases: <span id="count">0</span></div>
+      </div>
+
+      <aside style="width:260px">
+        <div style="font-weight:700;margin-bottom:8px">Favoritas</div>
+        <div id="favorites" class="list">
+          <!-- chips serão inseridos aqui -->
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div>Exemplo: HTML • CSS • JS</div>
+      <div>Feito por você + ChatGPT</div>
+    </footer>
+  </div>
+
+  <script>
+    const frases = [
+      "Você é capaz de fazer coisas incríveis!",
+      "Nunca desista dos seus sonhos!",
+      "Cada erro é uma chance de aprender.",
+      "Acredite no seu potencial!",
+      "Um passo de cada vez é o suficiente.",
+      "O esforço de hoje constrói o amanhã.",
+      "Coragem é começar, persistência é continuar.",
+      "Pequenas vitórias somam grandes conquistas.",
+      "A melhor versão de você está em construção.",
+      "Respire fundo. Recomece. Siga em frente."
+    ];
+
+    // elementos
+    const output = document.getElementById('output');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const btnSave = document.getElementById('btnSave');
+    const btnClear = document.getElementById('btnClear');
+    const favoritesEl = document.getElementById('favorites');
+    const countEl = document.getElementById('count');
+
+    // estado
+    let current = '';
+    let favorites = JSON.parse(localStorage.getItem('minhas-fav')) || [];
+
+    function atualizarUI(){
+      favoritesEl.innerHTML = '';
+      favorites.forEach((f, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = f;
+        chip.title = 'Clique para remover';
+        chip.addEventListener('click', () => {
+          favorites.splice(i,1);
+          salvarFavoritas();
+          atualizarUI();
+        });
+        favoritesEl.appendChild(chip);
+      });
+      countEl.textContent = frases.length;
+    }
+
+    function salvarFavoritas(){
+      localStorage.setItem('minhas-fav', JSON.stringify(favorites));
+    }
+
+    function gerar(){
+      const idx = Math.floor(Math.random() * frases.length);
+      current = frases[idx];
+      output.textContent = current;
+      // animação rápida
+      output.style.transform = 'scale(0.98)';
+      setTimeout(()=> output.style.transform = 'scale(1)',120);
+    }
+
+    btnGenerate.addEventListener('click', gerar);
+
+    btnSave.addEventListener('click', () => {
+      if(!current) return alert('Gere uma frase antes de salvar.');
+      if(favorites.includes(current)) return alert('Essa frase já está nas favoritas.');
+      favorites.unshift(current);
+      if(favorites.length>10) favorites.pop(); // manter até 10
+      salvarFavoritas();
+      atualizarUI();
+    });
+
+    btnClear.addEventListener('click', () => {
+      if(!confirm('Remover todas as favoritas?')) return;
+      favorites = [];
+      salvarFavoritas();
+      atualizarUI();
+    });
+
+    // inicializar
+    atualizarUI();
+  </script>
+</body>
+</html>
